@@ -319,6 +319,16 @@ const completion: Fig.Spec = {
           },
         },
         {
+          name: "--prefer-dir",
+          description: "Prioritizes searches in this directory",
+          isRepeatable: true,
+          args: {
+            name: "prefer_dir",
+            isOptional: true,
+            template: "folders",
+          },
+        },
+        {
           name: ["-a", "--all"],
           description: "Show unavailable directories",
         },

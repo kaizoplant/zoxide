@@ -197,6 +197,10 @@ pub struct Query {
     /// Only search within this directory
     #[clap(long, value_hint = ValueHint::DirPath, value_name = "path")]
     pub base_dir: Option<String>,
+
+    /// Prioritizes searches in this directory
+    #[clap(long, value_hint = ValueHint::DirPath, value_name = "path")]
+    pub prefer_dir: Option<String>,
 }
 
 /// Remove a directory from the database

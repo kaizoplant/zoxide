@@ -253,8 +253,24 @@ impl<'a> Database<'a> {
         self.dirty = true;
     }
 
-    pub fn sort_by_score(&mut self, now: Epoch) {
-        self.dirs.sort_unstable_by(|dir1, dir2| dir1.score(now).total_cmp(&dir2.score(now)));
+    pub fn sort_by_score(&mut self, now: Epoch, preferred_dir: Option<&str>) {
+        if let Some(dir) = preferred_dir {
+            self.dirs.sort_unstable_by(|dir1, dir2| {
+                //println!("preferred: {}", dir);
+                let dir1_match_preferred = Path::new(dir1.path.as_ref()).starts_with(dir);
+                let dir2_match_preferred = Path::new(dir2.path.as_ref()).starts_with(dir);
+                //println!("match preferred: {dir1_match_preferred} {dir2_match_preferred}, {} {}", dir1.path, dir2.path);
+                if dir1_match_preferred && !dir2_match_preferred {
+                    std::cmp::Ordering::Greater
+                } else if dir2_match_preferred && !dir1_match_preferred {
+                    std::cmp::Ordering::Less
+                } else {
+                    dir1.score(now).total_cmp(&dir2.score(now))
+                }
+            });
+        } else {
+            self.dirs.sort_unstable_by(|dir1, dir2| dir1.score(now).total_cmp(&dir2.score(now)));
+        }
         self.dirty = true;
     }
 

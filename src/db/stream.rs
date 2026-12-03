@@ -9,7 +9,7 @@ use crate::util::{self, MONTH};
 /// Yields matching directories from highest to lowest score, removing stale
 /// ones.
 pub fn stream<'a>(db: &mut Database<'a>, options: StreamOptions) -> impl Iterator<Item = Dir<'a>> {
-    db.sort_by_score(options.now);
+    db.sort_by_score(options.now, options.prefer_dir.as_deref());
     let idxs = (0..db.dirs().len()).rev();
     Stream { db, idxs, options }
 }
@@ -129,6 +129,10 @@ pub struct StreamOptions {
     /// Only return directories within this parent directory
     /// Does not check if the path exists
     base_dir: Option<String>,
+
+    /// Prioritizes directories within this parent directory
+    /// Does not check if the path exists
+    prefer_dir: Option<String>,
 }
 
 impl StreamOptions {
@@ -140,6 +144,7 @@ impl StreamOptions {
             resolve_symlinks: false,
             ttl: now.saturating_sub(3 * MONTH),
             base_dir: None,
+            prefer_dir: None,
         }
     }
 
@@ -164,6 +169,11 @@ impl StreamOptions {
 
     pub fn with_base_dir(mut self, base_dir: Option<String>) -> Self {
         self.base_dir = base_dir;
+        self
+    }
+
+    pub fn with_prefer_dir(mut self, prefer_dir: Option<String>) -> Self {
+        self.prefer_dir = prefer_dir;
         self
     }
 }

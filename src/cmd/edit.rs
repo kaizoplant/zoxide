@@ -30,7 +30,7 @@ impl Run for Edit {
                 Ok(())
             }
             None => {
-                db.sort_by_score(now);
+                db.sort_by_score(now, None);
                 db.save()?;
                 Self::get_fzf()?.wait()?;
                 Ok(())
