@@ -253,23 +253,20 @@ impl<'a> Database<'a> {
         self.dirty = true;
     }
 
-    pub fn sort_by_score(&mut self, now: Epoch, preferred_dir: Option<&str>) {
-        if let Some(dir) = preferred_dir {
-            self.dirs.sort_unstable_by(|dir1, dir2| {
-                //println!("preferred: {}", dir);
-                let dir1_match_preferred = Path::new(dir1.path.as_ref()).starts_with(dir);
-                let dir2_match_preferred = Path::new(dir2.path.as_ref()).starts_with(dir);
-                //println!("match preferred: {dir1_match_preferred} {dir2_match_preferred}, {} {}", dir1.path, dir2.path);
-                if dir1_match_preferred && !dir2_match_preferred {
-                    std::cmp::Ordering::Greater
-                } else if dir2_match_preferred && !dir1_match_preferred {
-                    std::cmp::Ordering::Less
+    pub fn sort_by_score(&mut self, now: Epoch, preferred_dir: Option<&str>) { 
+        self.dirs.sort_unstable_by(|dir1, dir2| dir1.score(now).total_cmp(&dir2.score(now)));
+        if let Some(preferred_dir) = preferred_dir {
+            let mut preferred_dir_children: Vec<Dir> = vec![];
+            let mut non_preferred_dir_children: Vec<Dir> = vec![];
+            for dir in self.dirs.iter(){
+                if Path::new(dir.path.as_ref()).starts_with(preferred_dir){
+                    preferred_dir_children.push(dir.clone());
                 } else {
-                    dir1.score(now).total_cmp(&dir2.score(now))
+                    non_preferred_dir_children.push(dir.clone());
                 }
-            });
-        } else {
-            self.dirs.sort_unstable_by(|dir1, dir2| dir1.score(now).total_cmp(&dir2.score(now)));
+            }
+            preferred_dir_children.extend(non_preferred_dir_children);
+            self.dirs = preferred_dir_children;
         }
         self.dirty = true;
     }
